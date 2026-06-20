@@ -61,6 +61,15 @@ else
                             </td>
                             <td class="align-middle handle">@@@profile.Handle</td>
                             <td class="align-middle text-right">
+                                <form asp-controller="HallPass" asp-action="Grant" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="subjectDid" value="@profile.Did" />
+                                    <input type="hidden" name="handle" value="@profile.Handle" />
+                                    <input type="hidden" name="displayName" value="@profile.DisplayName" />
+                                    <input type="hidden" name="avatarUrl" value="@profile.AvatarUrl" />
+                                    <input type="hidden" name="returnPage" value="@Model.CurrentPage" />
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary" title="Give this account a Hall Pass to keep them but hide them from this list">🎫 Hall Pass</button>
+                                </form>
                                 @if (!string.IsNullOrEmpty(profile.FollowUri))
                                 {
                                     <form asp-controller="Following" asp-action="Unfollow" method="post" class="d-inline unfollow-form">
@@ -69,10 +78,6 @@ else
                                         <input type="hidden" name="returnPage" value="@Model.CurrentPage" />
                                         <button type="submit" class="btn btn-sm btn-outline-danger">Unfollow</button>
                                     </form>
-                                }
-                                else
-                                {
-                                    <span class="text-muted small">—</span>
                                 }
                             </td>
                         </tr>

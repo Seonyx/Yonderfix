@@ -34,6 +34,15 @@
                         <a class="nav-link" asp-controller="Following" asp-action="NotFollowingBack">Following</a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link" asp-controller="HallPass" asp-action="Index">
+                            🎫 Hall Pass
+                            @if (ViewBag.HallPassCount != null && (int)ViewBag.HallPassCount > 0)
+                            {
+                                <span class="badge badge-light ml-1">@ViewBag.HallPassCount</span>
+                            }
+                        </a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link" asp-controller="Account" asp-action="Settings">Settings</a>
                     </li>
                 </ul>

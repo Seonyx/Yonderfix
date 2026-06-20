@@ -19,6 +19,7 @@ builder.Services.AddSession(options =>
 
 builder.Services.AddScoped<BlueskyService>();
 builder.Services.AddScoped<FollowerAnalysisService>();
+builder.Services.AddScoped<HallPassService>();
 builder.Services.AddSingleton<SettingsService>();
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")!;
@@ -34,6 +35,14 @@ else
 }
 
 var app = builder.Build();
+
+// Ensure the database schema exists. EnsureCreated works across both providers
+// (SQL Server in dev, MySQL in prod) without provider-specific migrations.
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<YonderfixDbContext>();
+    db.Database.EnsureCreated();
+}
 
 if (!app.Environment.IsDevelopment())
 {

@@ -5,11 +5,16 @@ namespace Yonderfix.Web.Services;
 public class FollowerAnalysisService
 {
     private readonly BlueskyService _blueskyService;
+    private readonly HallPassService _hallPassService;
     private readonly ILogger<FollowerAnalysisService> _logger;
 
-    public FollowerAnalysisService(BlueskyService blueskyService, ILogger<FollowerAnalysisService> logger)
+    public FollowerAnalysisService(
+        BlueskyService blueskyService,
+        HallPassService hallPassService,
+        ILogger<FollowerAnalysisService> logger)
     {
         _blueskyService = blueskyService;
+        _hallPassService = hallPassService;
         _logger = logger;
     }
 
@@ -50,9 +55,12 @@ public class FollowerAnalysisService
         var follows = await followsTask;
         var followerDids = await followerDidsTask;
 
-        // People you follow who are NOT in your followers list
+        // Accounts the user has given a Hall Pass to are hidden from this list.
+        var hallPassedDids = await _hallPassService.GetHallPassedDidsAsync(did);
+
+        // People you follow who are NOT in your followers list and not hall-passed
         return follows
-            .Where(f => !followerDids.Contains(f.Did))
+            .Where(f => !followerDids.Contains(f.Did) && !hallPassedDids.Contains(f.Did))
             .OrderBy(f => f.DisplayLabel)
             .ToList();
     }

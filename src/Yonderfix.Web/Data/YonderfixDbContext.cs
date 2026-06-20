@@ -10,6 +10,7 @@ public class YonderfixDbContext : DbContext
     }
 
     public DbSet<ApplicationUser> Users => Set<ApplicationUser>();
+    public DbSet<HallPass> HallPasses => Set<HallPass>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -19,7 +20,15 @@ public class YonderfixDbContext : DbContext
         {
             entity.HasIndex(u => u.BlueskyDid).IsUnique();
             entity.HasIndex(u => u.BlueskyHandle);
-            entity.Property(u => u.CreatedAt).HasDefaultValueSql("GETUTCDATE()");
+            // CreatedAt is assigned in code (DateTime.UtcNow) so the default works
+            // across both SQL Server (dev) and MySQL (prod).
+        });
+
+        modelBuilder.Entity<HallPass>(entity =>
+        {
+            // One pass per (holder, subject) pair.
+            entity.HasIndex(h => new { h.HolderDid, h.SubjectDid }).IsUnique();
+            entity.HasIndex(h => h.HolderDid);
         });
     }
 }
